@@ -1,0 +1,36 @@
+﻿@page "/PageForData"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components
+
+<h3>Первая страница</h3>
+
+<div class="Info">
+    <EditForm Model="@_myData" OnValidSubmit="@NavigateToSecondPage">
+        <p>
+            <label for="text">Текст:</label>
+            <InputText id="text" class="form-control" @bind-Value="_myData.Text" />
+        </p>
+        <p>
+            <label for="date">Дата:</label>
+            <InputDate id="date" class="form-control" @bind-Value="_myData.Date" />
+        </p>
+        <button type="submit" class="btn btn-primary">
+            Перейти на вторую страницу
+        </button>
+    </EditForm>
+</div>
+
+@code {
+    private readonly MyData _myData = new();
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    private void NavigateToSecondPage()
+    {
+        var text = Uri.EscapeDataString(_myData.Text);
+        var date = Uri.EscapeDataString(_myData.Date.ToString("O"));
+        var url = $"/PageForDataResult?Text={text}&Date={date}";
+        Navigation.NavigateTo(url);
+    }
+}

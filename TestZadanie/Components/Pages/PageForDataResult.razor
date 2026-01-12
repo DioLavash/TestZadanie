@@ -1,0 +1,72 @@
+@page "/PageForDataResult"
+@rendermode InteractiveServer
+
+<h3>Данные с первой страницы</h3>
+
+<p><b>Текст:</b> @Text</p>
+<p><b>Дата:</b> @Date?.ToString("d")</p>
+
+<h4>Таблица данных</h4>
+
+<EditForm Model="_newRow" OnValidSubmit="AddRow">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Имя</th>
+                <th>Значение</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in _rows)
+            {
+                <tr>
+                    <td>@row.Name</td>
+                    <td>@row.Value</td>
+                </tr>
+            }
+            <tr>
+                <td>
+                    <InputText class="form-control" @bind-Value="_newRow.Name" />
+                </td>
+                <td>
+                    <InputNumber class="form-control" @bind-Value="_newRow.Value" />
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Обновить таблицу</button>
+</EditForm>
+
+@code {
+    [Parameter, SupplyParameterFromQuery]
+    public string? Text { get; set; }
+
+    [Parameter, SupplyParameterFromQuery]
+    public DateTime? Date { get; set; }
+
+    private readonly List<TableRow> _rows = new();
+    private TableRow _newRow = new();
+
+    private void AddRow()
+    {
+        if (!string.IsNullOrWhiteSpace(_newRow.Name))
+        {
+            _rows.Add(new TableRow
+            {
+                Name = _newRow.Name,
+                Value = _newRow.Value
+            });
+            _newRow = new TableRow();
+        }
+    }
+
+    private class TableRow
+    {
+        public string? Name { get; set; }
+        public int? Value { get; set; }
+    }
+}
+
+
+
